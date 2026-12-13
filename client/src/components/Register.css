@@ -1,0 +1,128 @@
+
+.register-section {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 50px 20px;
+  background: #f4f8f9;
+}
+
+.register-container {
+  width: 100%;
+  max-width: 600px;
+  padding: 35px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.07);
+}
+
+.register-container h1 {
+  margin-bottom: 10px;
+  color: #123b50;
+}
+
+.register-container > p {
+  color: #667781;
+  margin-bottom: 25px;
+}
+
+.register-container form {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.register-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.register-field label {
+  color: #263238;
+  font-weight: 600;
+}
+
+.register-field input,
+.register-field select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #cbd5d8;
+  border-radius: 6px;
+  font-size: 14px;
+}
+
+.register-field input:focus,
+.register-field select:focus {
+  outline: none;
+  border-color: #087f8c;
+}
+
+.register-field small {
+  color: #667781;
+  font-size: 12px;
+}
+
+.register-name-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+
+.register-container form > button {
+  padding: 13px;
+  border: none;
+  border-radius: 6px;
+  background: #087f8c;
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.register-container form > button:hover {
+  background: #066773;
+}
+
+.register-container form > button:disabled {
+  background: #9eafb2;
+  cursor: not-allowed;
+}
+
+.register-success {
+  padding: 12px;
+  border-radius: 6px;
+  background: #d1e7dd;
+  color: #0f5132 !important;
+}
+
+.register-error {
+  padding: 12px;
+  border-radius: 6px;
+  background: #f8d7da;
+  color: #842029 !important;
+}
+
+.register-login-link {
+  margin-top: 22px;
+  text-align: center;
+}
+
+.register-login-link button {
+  border: none;
+  background: none;
+  color: #087f8c;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+@media (max-width: 550px) {
+  .register-container {
+    padding: 22px;
+  }
+
+  .register-name-fields {
+    grid-template-columns: 1fr;
+  }
+}

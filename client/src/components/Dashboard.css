@@ -1,0 +1,134 @@
+
+.dashboard {
+  padding: 40px 6%;
+  min-height: 75vh;
+  background: #f5f9f8;
+}
+
+.dashboard-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 35px;
+}
+
+.dashboard-heading h1 {
+  color: #123c36;
+  font-size: 30px;
+  margin-bottom: 8px;
+}
+
+.dashboard-heading p {
+  color: #66736f;
+}
+
+.facility-label {
+  background: #e0f2ed;
+  color: #168b70;
+  padding: 10px 16px;
+  border-radius: 20px;
+  font-weight: 600;
+}
+
+.dashboard-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  margin-bottom: 35px;
+}
+
+.dashboard-card {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.04);
+}
+
+.dashboard-card h3 {
+  color: #66736f;
+  font-size: 15px;
+  margin-bottom: 15px;
+}
+
+.dashboard-card p {
+  color: #168b70;
+  font-size: 32px;
+  font-weight: 700;
+}
+
+.dashboard-section {
+  background: white;
+  padding: 25px;
+  border-radius: 12px;
+  margin-bottom: 25px;
+}
+
+.dashboard-section h2 {
+  color: #123c36;
+  font-size: 20px;
+  margin-bottom: 20px;
+}
+
+.dashboard-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.dashboard-list-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 15px 0;
+  border-bottom: 1px solid #edf1ef;
+  color: #344740;
+}
+
+.status {
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.status.pending {
+  color: #d18a16;
+}
+
+.status.approved,
+.status.completed {
+  color: #168b70;
+}
+
+.status.rejected {
+  color: #d32f2f;
+}
+
+.dashboard-message,
+.dashboard-error {
+  padding: 50px 20px;
+  text-align: center;
+}
+
+.dashboard-error {
+  color: #d32f2f;
+}
+
+@media (max-width: 800px) {
+  .dashboard-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 500px) {
+  .dashboard-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .dashboard-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-list-item {
+    flex-direction: column;
+  }
+}
