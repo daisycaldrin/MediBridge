@@ -40,6 +40,6 @@ class CurrentUserView(APIView):
             'username': request.user.username,
             'facility_id': profile.facility.id,
             'facility_name': profile.facility.name,
+            'role': profile.role,
         })
-
 

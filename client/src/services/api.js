@@ -96,10 +96,13 @@ export const decideSupplyRequest = (requestId, decision) =>
 export const getTransfers = () =>
   apiRequest("transfers/");
 
-export const createTransfer = (requestId) =>
+export const createTransfer = (requestId, transportCost = 0) =>
   apiRequest("transfers/create/", {
     method: "POST",
-    body: JSON.stringify({ supply_request: requestId }),
+    body: JSON.stringify({
+      supply_request: requestId,
+      transport_cost: transportCost,
+    }),
   });
 
 export const updateTransferStatus = (transferId, status) =>

@@ -23,6 +23,7 @@ function Transfers() {
 
   const [phoneNumbers, setPhoneNumbers] = useState({})
   const [paymentStatuses, setPaymentStatuses] = useState({})
+  const [transportCosts, setTransportCosts] = useState({})
 
   const loadData = async () => {
     try {
@@ -45,14 +46,12 @@ function Transfers() {
           .map(async (transfer) => {
             try {
               const payment = await getTransportPaymentStatus(transfer.id)
-
               return [transfer.id, payment]
             } catch (err) {
               console.error(
                 `Unable to load payment status for transfer ${transfer.id}:`,
                 err
               )
-
               return [transfer.id, null]
             }
           })
@@ -90,15 +89,50 @@ function Transfers() {
       !existingRequestIds.includes(Number(request.id))
   )
 
+  const isFacilityAdmin = currentUser?.role === 'facility_admin'
+
   const handleCreateTransfer = async (requestId) => {
+    const request = approvedRequests.find(
+      (item) => Number(item.id) === Number(requestId)
+    )
+
+    if (!request) {
+      setError('Approved request could not be found.')
+      return
+    }
+
+    if (
+      Number(currentUser?.facility_id) !==
+      Number(request.supplying_facility)
+    ) {
+      setError('Only the supplying facility can create this transfer.')
+      return
+    }
+
+    const transportCost = Number(transportCosts[requestId] || 0)
+
+    if (
+      !Number.isFinite(transportCost) ||
+      transportCost < 0 ||
+      !Number.isInteger(transportCost)
+    ) {
+      setError('Enter a valid whole-number transport cost.')
+      return
+    }
+
     try {
       setProcessing(requestId)
       setError('')
       setMessage('')
 
-      await createTransfer(requestId)
+      await createTransfer(requestId, transportCost)
 
       setMessage('Transfer created successfully.')
+      setTransportCosts((previous) => ({
+        ...previous,
+        [requestId]: '',
+      }))
+
       await loadData()
     } catch (err) {
       setError(err.message || 'Unable to create transfer.')
@@ -165,8 +199,6 @@ function Transfers() {
     } catch (err) {
       setError(err.message || 'Unable to initiate M-Pesa payment.')
 
-      // A request may have reached Safaricom even if the
-      // frontend received an error. Check the status first.
       try {
         const result = await getTransportPaymentStatus(transferId)
 
@@ -236,7 +268,6 @@ function Transfers() {
 
   return (
     <div className="transfers-page container-fluid py-4">
-
       <div className="mb-4">
         <h2 className="fw-bold text-dark">Supply Transfers</h2>
         <p className="text-secondary">
@@ -259,11 +290,8 @@ function Transfers() {
       {/* Approved Requests */}
       <div className="card shadow-sm border-0 mb-4">
         <div className="card-body p-4">
-
           <div className="d-flex justify-content-between align-items-center mb-3">
-            <h3 className="h5 fw-bold mb-0">
-              Approved Requests
-            </h3>
+            <h3 className="h5 fw-bold mb-0">Approved Requests</h3>
 
             <span className="badge text-bg-primary">
               {approvedRequests.length} waiting
@@ -283,48 +311,87 @@ function Transfers() {
                     <th>Requesting Facility</th>
                     <th>Supplying Facility</th>
                     <th>Quantity</th>
+                    <th>Transport Cost</th>
                     <th>Action</th>
                   </tr>
                 </thead>
 
                 <tbody>
-                  {approvedRequests.map((request) => (
-                    <tr key={request.id}>
-                      <td className="fw-semibold">
-                        {request.inventory_item_name}
-                      </td>
-                      <td>{request.requesting_facility_name}</td>
-                      <td>{request.supplying_facility_name}</td>
-                      <td>{request.quantity_requested}</td>
-                      <td>
-                        <button
-                          className="btn btn-sm btn-primary"
-                          onClick={() => handleCreateTransfer(request.id)}
-                          disabled={processing !== null}
-                        >
-                          {processing === request.id
-                            ? 'Creating...'
-                            : 'Create Transfer'}
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
+                  {approvedRequests.map((request) => {
+                    const isSupplyingFacility =
+                      Number(currentUser?.facility_id) ===
+                      Number(request.supplying_facility)
+
+                    const canCreateTransfer =
+                      isFacilityAdmin && isSupplyingFacility
+
+                    return (
+                      <tr key={request.id}>
+                        <td className="fw-semibold">
+                          {request.inventory_item_name}
+                        </td>
+
+                        <td>{request.requesting_facility_name}</td>
+
+                        <td>{request.supplying_facility_name}</td>
+
+                        <td>{request.quantity_requested}</td>
+
+                        <td>
+                          {canCreateTransfer ? (
+                            <input
+                              type="number"
+                              min="0"
+                              step="1"
+                              className="form-control form-control-sm"
+                              style={{ minWidth: '120px' }}
+                              placeholder="KSh 0"
+                              value={transportCosts[request.id] ?? ''}
+                              onChange={(e) =>
+                                setTransportCosts((previous) => ({
+                                  ...previous,
+                                  [request.id]: e.target.value,
+                                }))
+                              }
+                              disabled={processing !== null}
+                            />
+                          ) : (
+                            <span className="text-secondary">—</span>
+                          )}
+                        </td>
+
+                        <td>
+                          {canCreateTransfer ? (
+                            <button
+                              className="btn btn-sm btn-primary"
+                              onClick={() => handleCreateTransfer(request.id)}
+                              disabled={processing !== null}
+                            >
+                              {processing === request.id
+                                ? 'Creating...'
+                                : 'Create Transfer'}
+                            </button>
+                          ) : (
+                            <span className="text-secondary">
+                              Awaiting supplying facility
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    )
+                  })}
                 </tbody>
               </table>
             </div>
           )}
-
         </div>
       </div>
 
       {/* Transfer History */}
       <div className="card shadow-sm border-0">
         <div className="card-body p-4">
-
           <div className="d-flex justify-content-between align-items-center mb-3">
-            <h3 className="h5 fw-bold mb-0">
-              Transfer History
-            </h3>
+            <h3 className="h5 fw-bold mb-0">Transfer History</h3>
 
             <span className="badge text-bg-secondary">
               {transfers.length} transfers
@@ -358,7 +425,6 @@ function Transfers() {
                       Number(transfer.receiving_facility)
 
                     const cost = Number(transfer.transport_cost || 0)
-
                     const payment = paymentStatuses[transfer.id]
 
                     const paymentStatus =
@@ -422,13 +488,11 @@ function Transfers() {
                               )}
                             </div>
                           ) : paymentPending ? (
-                            <div>
-                              <span className="badge text-bg-warning">
-                                {paymentStatus === 'pending'
-                                  ? 'Pending'
-                                  : 'Awaiting payment'}
-                              </span>
-                            </div>
+                            <span className="badge text-bg-warning">
+                              {paymentStatus === 'pending'
+                                ? 'Pending'
+                                : 'Awaiting payment'}
+                            </span>
                           ) : paymentStatus === 'failed' ? (
                             <span className="badge text-bg-danger">
                               Failed
@@ -443,7 +507,6 @@ function Transfers() {
                         <td>
                           {cost > 0 && (
                             <div className="transfer-payment-actions">
-
                               {isReceivingFacility &&
                                 transfer.status === 'pending' &&
                                 !paymentPending &&
@@ -510,10 +573,7 @@ function Transfers() {
                             <button
                               className="btn btn-sm btn-primary"
                               onClick={() =>
-                                handleStatusUpdate(
-                                  transfer.id,
-                                  'in_transit'
-                                )
+                                handleStatusUpdate(transfer.id, 'in_transit')
                               }
                               disabled={processing !== null}
                             >
@@ -529,10 +589,7 @@ function Transfers() {
                               <button
                                 className="btn btn-sm btn-primary"
                                 onClick={() =>
-                                  handleStatusUpdate(
-                                    transfer.id,
-                                    'in_transit'
-                                  )
+                                  handleStatusUpdate(transfer.id, 'in_transit')
                                 }
                                 disabled={processing !== null}
                               >
@@ -546,10 +603,7 @@ function Transfers() {
                             <button
                               className="btn btn-sm btn-success"
                               onClick={() =>
-                                handleStatusUpdate(
-                                  transfer.id,
-                                  'delivered'
-                                )
+                                handleStatusUpdate(transfer.id, 'delivered')
                               }
                               disabled={processing !== null}
                             >
@@ -572,10 +626,8 @@ function Transfers() {
               </table>
             </div>
           )}
-
         </div>
       </div>
-
     </div>
   )
 }
