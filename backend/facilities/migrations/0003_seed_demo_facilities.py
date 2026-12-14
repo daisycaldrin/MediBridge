@@ -1,4 +1,5 @@
 
+
 from django.db import migrations
 
 
@@ -45,7 +46,7 @@ def remove_demo_facilities(apps, schema_editor):
 class Migration(migrations.Migration):
 
     dependencies = [
-        ('facilities', '0002_alter_facility_options'),
+        ('facilities', '0002_facility_facility_name_not_empty_and_more'),
     ]
 
     operations = [
