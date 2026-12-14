@@ -1,0 +1,415 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f7f8;
+  color: #24343b;
+}
+
+.dashboard {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 250px;
+  background: #073b3a;
+  color: white;
+  padding: 30px 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar h2 {
+  font-size: 25px;
+  margin-bottom: 45px;
+}
+
+.sidebar h2 span {
+  color: #55d6a2;
+}
+
+.admin-label {
+  font-size: 11px;
+  color: #a9c7c4;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+}
+
+.sidebar nav {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sidebar nav a {
+  color: #d4e5e2;
+  text-decoration: none;
+  padding: 13px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.sidebar nav a:hover,
+.sidebar nav a.active {
+  background: #12635c;
+  color: white;
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+  font-size: 12px;
+  color: #a9c7c4;
+}
+
+.main-content {
+  flex: 1;
+  padding: 35px;
+  min-width: 0;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+header h1 {
+  font-size: 28px;
+  margin-bottom: 8px;
+}
+
+header p {
+  color: #718087;
+  font-size: 14px;
+}
+
+.admin-profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.avatar {
+  background: #12635c;
+  color: white;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-weight: bold;
+}
+
+.welcome {
+  background: linear-gradient(110deg, #07534d, #138b78);
+  color: white;
+  padding: 30px;
+  border-radius: 12px;
+  margin-bottom: 25px;
+}
+
+.welcome h2 {
+  margin-bottom: 12px;
+  font-size: 23px;
+}
+
+.welcome p {
+  font-size: 14px;
+  color: #d9efeb;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.stat-card,
+.content-card {
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  border: 1px solid #e6eded;
+}
+
+.stat-card p {
+  color: #718087;
+  font-size: 13px;
+  margin-bottom: 18px;
+}
+
+.stat-card h2 {
+  font-size: 30px;
+  color: #08796c;
+}
+
+.content-card h2 {
+  font-size: 19px;
+  margin-bottom: 15px;
+}
+
+.content-card p {
+  color: #718087;
+  font-size: 14px;
+}
+
+@media (max-width: 900px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .sidebar {
+    width: 180px;
+    padding: 20px 12px;
+  }
+
+  .main-content {
+    padding: 18px;
+  }
+
+  header {
+    align-items: flex-start;
+    gap: 15px;
+  }
+
+  .admin-profile span {
+    display: none;
+  }
+
+  .stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+.login-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: #f4f7f8;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 38px;
+  background: white;
+  border: 1px solid #e6eded;
+  border-radius: 14px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.07);
+}
+
+.login-card h1 {
+  text-align: center;
+  color: #073b3a;
+  font-size: 30px;
+  margin-bottom: 5px;
+}
+
+.login-card h1 span {
+  color: #138b78;
+}
+
+.login-subtitle {
+  text-align: center;
+  color: #718087;
+  margin-bottom: 30px;
+}
+
+.login-card h2 {
+  margin-bottom: 8px;
+  color: #24343b;
+}
+
+.login-card label {
+  display: block;
+  margin: 18px 0 7px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+.login-card input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d5e0df;
+  border-radius: 7px;
+  font-size: 14px;
+}
+
+.login-card button {
+  width: 100%;
+  margin-top: 22px;
+  padding: 13px;
+  border: none;
+  border-radius: 7px;
+  background: #08796c;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.login-card button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.login-error {
+  margin-top: 15px;
+  color: #b42318;
+  font-size: 13px;
+}
+
+.loading-message {
+  padding: 40px;
+  text-align: center;
+}
+.content-card {
+  overflow-x: auto;
+}
+
+.content-card table {
+  width: 100%;
+  min-width: 950px;
+  border-collapse: collapse;
+  margin-top: 20px;
+}
+
+.content-card th,
+.content-card td {
+  padding: 15px 12px;
+  text-align: left;
+  border-bottom: 1px solid #e6eded;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.content-card th {
+  background: #f4f7f8;
+  color: #073b3a;
+  font-size: 13px;
+}
+
+.content-card td {
+  font-size: 13px;
+}
+
+.content-card button {
+  padding: 9px 16px;
+  background: #08796c;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.content-card table {
+  min-width: 1100px;
+}
+
+.content-card th,
+.content-card td {
+  white-space: nowrap;
+}
+
+.content-card td:first-child {
+  min-width: 230px;
+}
+
+.logout-button {
+  width: 100%;
+  margin-top: 20px;
+  padding: 12px 15px;
+  background: transparent;
+  color: #ffffff;
+  border: 1px solid #55d6a2;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.logout-button:hover {
+  background: #12635c;
+  border-color: #ffffff;
+}
+
+.logout-button:focus-visible {
+  outline: 2px solid #55d6a2;
+  outline-offset: 3px;
+}
+
+.login-card button {
+  width: 100%;
+  margin-top: 22px;
+  padding: 13px;
+  border: none;
+  border-radius: 7px;
+  background: #08796c;
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.login-card button:hover:not(:disabled) {
+  background: #07534d;
+  transform: translateY(-1px);
+}
+
+.login-card button:focus-visible {
+  outline: 2px solid #55d6a2;
+  outline-offset: 3px;
+}
+
+.login-card button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+
+/* Clear Logout button */
+.admin-profile .logout-button {
+  width: auto;
+  margin: 0;
+  padding: 10px 18px;
+  background-color: #b42318;
+  color: #ffffff;
+  border: 1px solid #b42318;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-profile .logout-button:hover {
+  background-color: #8f1d14;
+  color: #ffffff;
+}
+
+/* Make the A avatar a proper circle */
+.admin-profile .avatar {
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}

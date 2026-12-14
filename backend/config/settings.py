@@ -62,6 +62,7 @@ INSTALLED_APPS = [
     'inventory',
     'requests',
     'transfers',
+    'administration',
 ]
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',

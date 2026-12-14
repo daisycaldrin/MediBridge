@@ -22,5 +22,7 @@ urlpatterns = [
 
     # Supply Transfers
     path('api/transfers/', include('transfers.urls')),
+
+    path('api/administration/', include('administration.urls')),
 ]
 
