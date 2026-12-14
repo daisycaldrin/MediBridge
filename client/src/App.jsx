@@ -161,7 +161,11 @@ function App() {
         renderPage()
       ) : showRegister ? (
         <Register
-          onRegistrationSuccess={openLogin}
+          onRegistrationSuccess={() => {
+  setShowRegister(false)
+  setShowLogin(true)
+  setMessage('Account created successfully. Please log in.')
+}}
           onBackToLogin={openLogin}
         />
       ) : showLogin ? (

@@ -1,10 +1,10 @@
 
-
 import { useEffect, useState } from 'react'
 import {
   getInventory,
   getRequests,
   getTransfers,
+  getCurrentUser,
 } from '../services/api'
 import './Dashboard.css'
 
@@ -12,22 +12,29 @@ function Dashboard() {
   const [inventory, setInventory] = useState([])
   const [requests, setRequests] = useState([])
   const [transfers, setTransfers] = useState([])
+  const [currentUser, setCurrentUser] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
   useEffect(() => {
     const loadDashboard = async () => {
       try {
-        const [inventoryData, requestData, transferData] =
-          await Promise.all([
-            getInventory(),
-            getRequests(),
-            getTransfers(),
-          ])
+        const [
+          inventoryData,
+          requestData,
+          transferData,
+          userData,
+        ] = await Promise.all([
+          getInventory(),
+          getRequests(),
+          getTransfers(),
+          getCurrentUser(),
+        ])
 
         setInventory(inventoryData)
         setRequests(requestData)
         setTransfers(transferData)
+        setCurrentUser(userData)
       } catch (err) {
         setError(err.message || 'Unable to load dashboard data.')
       } finally {
@@ -95,11 +102,10 @@ function Dashboard() {
         </div>
 
         <span className="facility-label badge text-bg-light p-3">
-          {inventory[0]?.facility_name || 'Your Facility'}
+          {currentUser?.facility_name || 'Facility not assigned'}
         </span>
       </div>
 
-      {/* Dashboard Statistics */}
       <div className="row g-4 mb-4">
         {dashboardStats.map((stat) => (
           <div className="col-12 col-sm-6 col-xl-3" key={stat.title}>
@@ -115,7 +121,6 @@ function Dashboard() {
         ))}
       </div>
 
-      {/* Low Stock Inventory */}
       <section className="dashboard-section card shadow-sm mb-4">
         <div className="card-body">
           <h2 className="card-title mb-3">Low Stock Inventory</h2>
@@ -142,7 +147,6 @@ function Dashboard() {
         </div>
       </section>
 
-      {/* Recent Supply Requests */}
       <section className="dashboard-section card shadow-sm">
         <div className="card-body">
           <h2 className="card-title mb-3">Recent Supply Requests</h2>
@@ -183,3 +187,5 @@ function Dashboard() {
 }
 
 export default Dashboard
+
+
