@@ -1,6 +1,5 @@
 
 
-
 const API_BASE_URL = "https://medibridge-api-mkbp.onrender.com/api/";
 
 const apiRequest = async (endpoint, options = {}) => {
@@ -108,3 +107,13 @@ export const updateTransferStatus = (transferId, status) =>
     method: "POST",
     body: JSON.stringify({ status }),
   });
+
+// M-Pesa transport payments
+export const initiateTransportPayment = (transferId, phoneNumber) =>
+  apiRequest(`transfers/${transferId}/pay/`, {
+    method: "POST",
+    body: JSON.stringify({ phone_number: phoneNumber }),
+  });
+
+export const getTransportPaymentStatus = (transferId) =>
+  apiRequest(`transfers/${transferId}/payment-status/`);
