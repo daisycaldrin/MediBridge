@@ -1,5 +1,6 @@
 
 
+import logging
 
 from rest_framework import generics, permissions, status
 from rest_framework.views import APIView
@@ -7,10 +8,19 @@ from rest_framework.response import Response
 
 from .serializers import UserRegistrationSerializer
 
+logger = logging.getLogger(__name__)
+
 
 class UserRegistrationView(generics.CreateAPIView):
     serializer_class = UserRegistrationSerializer
     permission_classes = [permissions.AllowAny]
+
+    def create(self, request, *args, **kwargs):
+        try:
+            return super().create(request, *args, **kwargs)
+        except Exception:
+            logger.exception("MEDIBRIDGE REGISTRATION ERROR")
+            raise
 
 
 class CurrentUserView(APIView):
@@ -31,3 +41,5 @@ class CurrentUserView(APIView):
             'facility_id': profile.facility.id,
             'facility_name': profile.facility.name,
         })
+
+
