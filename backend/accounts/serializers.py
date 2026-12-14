@@ -21,12 +21,14 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
     email = serializers.EmailField(required=True)
 
     facility = serializers.PrimaryKeyRelatedField(
-        queryset=Facility.objects.all()
+        queryset=Facility.objects.all(),
+        write_only=True
     )
 
     phone_number = serializers.CharField(
         required=False,
-        allow_blank=True
+        allow_blank=True,
+        write_only=True
     )
 
     class Meta:
@@ -46,7 +48,6 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 "This email is already registered."
             )
-
         return value
 
     def validate(self, attrs):
@@ -89,12 +90,3 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
 
         return user
 
-    def to_representation(self, instance):
-        data = super().to_representation(instance)
-
-        profile = instance.profile
-
-        data['facility'] = profile.facility.id
-        data['phone_number'] = profile.phone_number
-
-        return data
