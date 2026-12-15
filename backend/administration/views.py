@@ -1,15 +1,18 @@
 
+
 from django.db import models
 from django.contrib.auth.models import User
 
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAdminUser
+from rest_framework import status
 
 from facilities.models import Facility
 from inventory.models import InventoryItem
 from requests.models import SupplyRequest
 from transfers.models import SupplyTransfer
+from accounts.models import UserProfile
 
 
 class AdminDashboardView(APIView):
@@ -82,6 +85,58 @@ class AdminUsersView(APIView):
             })
 
         return Response(data)
+
+
+class AdminUserRoleUpdateView(APIView):
+    permission_classes = [IsAdminUser]
+
+    def patch(self, request, user_id):
+        if not request.user.is_superuser:
+            return Response(
+                {"error": "Only the system administrator can change user roles."},
+                status=status.HTTP_403_FORBIDDEN
+            )
+
+        new_role = request.data.get('role')
+
+        if new_role not in ['staff', 'facility_admin']:
+            return Response(
+                {"error": "Invalid role. Choose staff or facility_admin."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            user = User.objects.get(pk=user_id)
+        except User.DoesNotExist:
+            return Response(
+                {"error": "User not found."},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        if user.is_superuser:
+            return Response(
+                {"error": "System administrator roles cannot be changed here."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            profile = UserProfile.objects.get(user=user)
+        except UserProfile.DoesNotExist:
+            return Response(
+                {"error": "This account has no facility profile."},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        profile.role = new_role
+        profile.save(update_fields=['role'])
+
+        return Response({
+            "message": "User role updated successfully.",
+            "user_id": user.id,
+            "username": user.username,
+            "role": profile.role,
+            "facility": profile.facility.name,
+        })
 
 
 class AdminInventoryView(APIView):

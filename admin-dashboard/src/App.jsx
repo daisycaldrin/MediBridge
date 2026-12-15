@@ -21,6 +21,9 @@ function App() {
   const [users, setUsers] = useState([])
   const [usersLoading, setUsersLoading] = useState(false)
   const [usersError, setUsersError] = useState('')
+  const [roleEdits, setRoleEdits] = useState({})
+  const [roleSaving, setRoleSaving] = useState(null)
+  const [roleMessage, setRoleMessage] = useState('')
 
   const [inventory, setInventory] = useState([])
   const [inventoryLoading, setInventoryLoading] = useState(false)
@@ -64,6 +67,33 @@ function App() {
       setUsersError(err.message || 'Could not load users.')
     } finally {
       setUsersLoading(false)
+    }
+  }
+
+  async function handleRoleUpdate(userId) {
+    const role = roleEdits[userId]
+    if (!role) return
+
+    setRoleSaving(userId)
+    setRoleMessage('')
+    setUsersError('')
+
+    try {
+      await apiRequest(`/administration/users/${userId}/role/`, {
+        method: 'PATCH',
+        body: JSON.stringify({ role }),
+      })
+      setRoleMessage('User role updated successfully.')
+      setRoleEdits(prev => {
+        const updated = { ...prev }
+        delete updated[userId]
+        return updated
+      })
+      await loadUsers()
+    } catch (err) {
+      setUsersError(err.message || 'Could not update user role.')
+    } finally {
+      setRoleSaving(null)
     }
   }
 
@@ -392,6 +422,7 @@ function App() {
 
             {usersLoading && <p>Loading users...</p>}
             {usersError && <p className="login-error">{usersError}</p>}
+            {roleMessage && <p>{roleMessage}</p>}
 
             {!usersLoading && !usersError && (
               <>
@@ -422,7 +453,28 @@ function App() {
                               .join(' ') || '—'}
                           </td>
                           <td>{user.email || '—'}</td>
-                          <td>{user.role || '—'}</td>
+                          <td>
+                            {user.facility && ['staff', 'facility_admin'].includes(user.role) ? (
+                              <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+                                <select
+                                  value={roleEdits[user.id] ?? user.role}
+                                  onChange={e => setRoleEdits(prev => ({
+                                    ...prev,
+                                    [user.id]: e.target.value,
+                                  }))}
+                                >
+                                  <option value="staff">Staff</option>
+                                  <option value="facility_admin">Facility Admin</option>
+                                </select>
+                                <button
+                                  onClick={() => handleRoleUpdate(user.id)}
+                                  disabled={roleSaving === user.id}
+                                >
+                                  {roleSaving === user.id ? 'Saving...' : 'Save'}
+                                </button>
+                              </div>
+                            ) : (user.role || '?')}
+                          </td>
                           <td>{user.facility || '—'}</td>
                           <td>{user.is_active ? 'Active' : 'Inactive'}</td>
                         </tr>

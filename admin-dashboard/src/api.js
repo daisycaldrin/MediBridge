@@ -15,7 +15,7 @@ export async function apiRequest(path, options = {}) {
   const data = await response.json()
 
   if (!response.ok) {
-    throw new Error(data.detail || data.non_field_errors?.[0] || 'Request failed')
+    throw new Error(data.detail || data.error || data.non_field_errors?.[0] || 'Request failed')
   }
 
   return data
